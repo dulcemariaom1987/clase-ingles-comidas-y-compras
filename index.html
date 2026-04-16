@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#08080f;color:#e8e8f5;font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;}
+.app{max-width:940px;margin:0 auto;padding:1rem;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+.hero{border-radius:22px;padding:2rem 1.5rem;margin-bottom:1.25rem;background:#0d0d1c;border:1.5px solid #06b6d433;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;left:-50px;width:200px;height:200px;background:#06b6d410;border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-40px;right:-40px;width:160px;height:160px;background:#f472b610;border-radius:50%;}
+.hero h1{font-size:27px;font-weight:800;background:linear-gradient(90deg,#06b6d4,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.hero p{font-size:14px;color:#666688;margin-bottom:1rem;}
+.hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.hero-pill{background:#131325;border:1px solid #06b6d433;border-radius:20px;padding:4px 14px;font-size:12px;color:#67e8f9;font-weight:600;}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.ntab{padding:8px 14px;border-radius:20px;border:1.5px solid #1a1a2e;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;background:#0d0d1c;color:#44446a;}
+.ntab:hover{border-color:#06b6d4;color:#67e8f9;}
+.ntab.on{color:#08080f;border-color:transparent;}
+.sec{display:none;}.sec.on{display:block;}
+.card{background:#0d0d1c;border:1px solid #1a1a2e;border-radius:18px;padding:1.25rem;margin-bottom:1rem;}
+.card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:1rem;}
+.card-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.card-ttl{font-size:17px;font-weight:800;color:#e0dfff;}
+.card-sub{font-size:13px;color:#44446a;}
+.instr{border-left:3px solid #06b6d4;border-radius:0 10px 10px 0;background:#0a1a20;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#67e8f9;}
+.tip{display:flex;gap:10px;background:#0f0d1c;border-radius:10px;padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:#c4b5fd;border:1px solid #a78bfa22;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;border:1.5px solid #1a1a2e;background:#0d0d1c;color:#c4b5fd;font-size:14px;cursor:pointer;font-weight:700;transition:all .2s;}
+.btn:hover{border-color:#06b6d4;background:#0a1a20;}
+.btn.pri{background:#06b6d4;color:#08080f;border-color:#06b6d4;font-weight:800;}
+.btn.pri:hover{background:#0891b2;}
+.btn.pink{background:#db2777;color:#fff;border-color:#db2777;}
+.btn.pink:hover{background:#be185d;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem;}
+.progress-wrap{background:#131325;border-radius:20px;height:8px;overflow:hidden;margin-bottom:1rem;}
+.progress-bar{height:8px;border-radius:20px;background:linear-gradient(90deg,#06b6d4,#a78bfa);transition:width .4s;}
+.sound-btn{display:inline-flex;align-items:center;gap:4px;background:#06b6d422;border:1.5px solid #06b6d444;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:11px;color:#67e8f9;font-weight:700;transition:all .2s;}
+.sound-btn:hover{background:#06b6d444;}
+.sound-btn.playing{background:#06b6d4;color:#08080f;}
+.level-badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px;}
+.lv-all{background:#0f0f1c;color:#a78bfa;}
+.lv-adv{background:#0a2020;color:#34d399;}
+.ag-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #131325;}
+.ag-item:last-child{border-bottom:none;}
+.ag-time{font-size:12px;border-radius:8px;padding:3px 10px;min-width:76px;text-align:center;flex-shrink:0;margin-top:2px;font-weight:700;color:#08080f;}
+.ag-txt{font-size:14px;color:#c4b5fd;line-height:1.5;}
+.ag-txt small{color:#333360;font-size:12px;}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+.vcard{border-radius:14px;padding:12px 10px;text-align:center;cursor:pointer;border:1.5px solid #1a1a2e;background:#131325;transition:all .2s;}
+.vcard:hover{transform:scale(1.04);border-color:#06b6d444;}
+.vcard.open{border-color:#06b6d4;}
+.vcard-emoji{font-size:32px;display:block;margin-bottom:5px;}
+.vcard-en{font-size:14px;font-weight:800;color:#67e8f9;}
+.vcard-pron{font-size:10px;font-style:italic;color:#444468;margin:2px 0;}
+.vcard-es{font-size:12px;color:#c4b5fd;display:none;}
+.vcard-ex{font-size:11px;font-style:italic;color:#06b6d488;display:none;margin-top:3px;}
+.vcard.open .vcard-es,.vcard.open .vcard-ex{display:block;}
+.vcard-hint{font-size:11px;color:#333360;margin-top:3px;}
+.vcard.open .vcard-hint{display:none;}
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.ctab{padding:7px 14px;border-radius:14px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid #1a1a2e;background:#131325;color:#666688;transition:all .2s;}
+.ctab.on{color:#08080f;}
+.ctab:hover:not(.on){border-color:#06b6d455;}
+.phrase-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #131325;}
+.phrase-row:last-child{border-bottom:none;}
+.phrase-en{font-size:14px;font-weight:700;color:#67e8f9;}
+.phrase-es{font-size:12px;color:#666688;margin-top:2px;}
+.phrase-ex{font-size:11px;font-style:italic;color:#a78bfa;margin-top:2px;}
+.dialog-line{margin-bottom:.8rem;display:flex;align-items:flex-start;gap:8px;}
+.dialog-sp{font-weight:700;min-width:60px;flex-shrink:0;}
+.dialog-txt{flex:1;}
+.dialog-speech{color:#e0dfff;font-size:14px;}
+.dialog-tr{font-size:12px;color:#333360;font-style:italic;display:none;}
+.audio-player{background:#131325;border:1px solid #1a1a2e;border-radius:14px;padding:1rem;margin-bottom:1rem;}
+.audio-title{font-size:13px;font-weight:700;color:#67e8f9;margin-bottom:.75rem;}
+.audio-btn{display:inline-flex;align-items:center;gap:8px;background:#0e7490;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;font-size:14px;color:#fff;font-weight:700;transition:all .2s;margin-right:8px;margin-bottom:6px;}
+.audio-btn:hover{background:#0891b2;}
+.audio-btn.playing{background:#7c3aed;}
+.audio-status{font-size:12px;color:#44446a;margin-top:.5rem;}
+.q-box{border-radius:14px;padding:1.25rem;margin-bottom:1rem;background:#131325;border:1px solid #1a1a2e;}
+.q-txt{font-size:16px;font-weight:700;color:#e0dfff;margin-bottom:1rem;line-height:1.5;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.opt{padding:12px;border-radius:10px;border:1.5px solid #1a1a2e;background:#0d0d1c;font-size:14px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;color:#c4b5fd;}
+.opt:hover{border-color:#06b6d4;background:#0a1a20;}
+.opt.ok{border-color:#10b981;background:#052e16;color:#34d399;}
+.opt.err{border-color:#ef4444;background:#1c0505;color:#fca5a5;}
+.score-box{border-radius:14px;padding:1rem;text-align:center;margin-top:1rem;background:#131325;border:1px solid #1a1a2e;}
+.score-num{font-size:34px;font-weight:800;color:#67e8f9;}
+.score-lbl{font-size:13px;color:#44446a;margin-top:4px;}
+.fill-row{padding:12px 0;border-bottom:1px solid #131325;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.fill-row:last-child{border-bottom:none;}
+.fill-sent{font-size:15px;color:#e0dfff;display:flex;align-items:center;flex-wrap:wrap;gap:5px;line-height:1.8;}
+.fill-inp{border:none;border-bottom:2px solid #06b6d444;background:transparent;font-size:15px;width:120px;outline:none;color:#67e8f9;font-weight:700;padding:2px 4px;text-align:center;}
+.fill-inp:focus{border-bottom-color:#06b6d4;}
+.fill-inp.ok{border-bottom-color:#10b981;color:#34d399;}
+.fill-inp.err{border-bottom-color:#ef4444;color:#fca5a5;}
+.fill-hint{font-size:12px;color:#333360;font-style:italic;}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:540px;margin:0 auto;}
+.mem-card{border-radius:12px;height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid #1a1a2e;background:#131325;font-size:13px;font-weight:700;transition:all .2s;color:#44446a;gap:3px;text-align:center;padding:6px;}
+.mem-card.face{background:#0a1a20;color:#e0dfff;border-color:#06b6d466;}
+.mem-card.matched{border-color:#10b981;background:#052e16;color:#34d399;}
+.mem-card.wf{border-color:#ef4444;background:#1c0505;}
+.hw-block{background:#131325;border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid #1a1a2e;}
+.hw-title{font-size:14px;font-weight:700;color:#67e8f9;margin-bottom:.5rem;}
+.hw-body{font-size:13px;color:#7777aa;line-height:1.9;}
+.phrase-card{background:#131325;border:1.5px solid #1a1a2e;border-radius:12px;padding:12px 14px;margin-bottom:8px;transition:all .2s;}
+.phrase-card:hover{border-color:#06b6d444;}
+</style>
+</head>
+<body>
+<div class="app">
+<h2 class="sr-only">Clase de inglés: Comida y Compras — modo oscuro neon</h2>
+
+<div class="hero">
+  <h1>Food & Shopping — Comida y Compras</h1>
+  <p>Clase de 60 minutos para padre e hijo · Vocabulario real y situaciones del día a día</p>
+  <div class="hero-pills">
+    <span class="hero-pill">60 min</span>
+    <span class="hero-pill">Principiante + Intermedio</span>
+    <span class="hero-pill">🔊 Audio incluido</span>
+    <span class="hero-pill">Vocabulario + Frases útiles</span>
+  </div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<!-- AGENDA -->
+<div class="sec on" id="sec-agenda">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#0a1a20;">📋</div>
+      <div><div class="card-ttl">Plan de la clase</div><div class="card-sub">60 minutos dinámicos y prácticos</div></div>
+    </div>
+    <div class="ag-item"><span class="ag-time" style="background:#06b6d4;">0–5 min</span><div class="ag-txt"><strong>Calentamiento</strong><br><small>¿Qué compraste esta semana? Ronda oral rápida en inglés</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#a78bfa;">5–18 min</span><div class="ag-txt"><strong>Lección: Vocabulario comida y compras</strong> <span class="level-badge lv-all">todos</span><br><small>Más de 30 palabras y frases esenciales, con audio en cada una</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#f472b6;">18–26 min</span><div class="ag-txt"><strong>Frases útiles en la tienda / restaurante</strong> <span class="level-badge lv-all">todos</span><br><small>Expresiones reales para pedir, preguntar precios y más</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#fbbf24;">26–35 min</span><div class="ag-txt"><strong>Listening — Escucha el diálogo</strong> <span class="level-badge lv-all">todos</span><br><small>Conversación real en un supermercado, con audio completo</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#10b981;">35–43 min</span><div class="ag-txt"><strong>Quiz — ¿Sabes la palabra?</strong> <span class="level-badge lv-all">todos</span><br><small>10 preguntas de selección múltiple con audio</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#ef4444;">43–52 min</span><div class="ag-txt"><strong>Writing — Completa la oración</strong> <span class="level-badge lv-adv">más reto</span><br><small>Frases del mundo real para completar</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#06b6d4;">52–60 min</span><div class="ag-txt"><strong>Memory + Tarea para casa</strong><br><small>Juego de parejas y material listo para practicar solos</small></div></div>
+  </div>
+  <div class="tip">💡 Navega usando los botones de arriba. Presiona 🔊 en cualquier lugar para escuchar la pronunciación en inglés.</div>
+</div>
+
+<!-- LECCIÓN -->
+<div class="sec" id="sec-leccion">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#0a1a20;">🛒</div>
+      <div><div class="card-ttl">Vocabulario esencial</div><div class="card-sub">Toca cada tarjeta para ver el significado y escuchar</div></div>
+    </div>
+    <div class="instr">Haz clic en cada tarjeta para revelar el significado en español y un ejemplo. Presiona 🔊 para escuchar la pronunciación. ¡Repítela en voz alta!</div>
+    <div class="cat-tabs" id="ctabs"></div>
+    <div class="vocab-grid" id="vocab-grid"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="revealAll()">Mostrar todo</button>
+      <button class="btn" onclick="hideAll()">Ocultar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- FRASES -->
+<div class="sec" id="sec-frases">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#130a1c;">💬</div>
+      <div><div class="card-ttl">Frases útiles en la tienda y el restaurante</div><div class="card-sub">Expresiones reales para usar hoy mismo</div></div>
+    </div>
+    <div class="instr">Estas son las frases más importantes para comprar, pedir en un restaurante y moverse en una tienda. Léanlas en voz alta y presionen 🔊 para escuchar cada una.</div>
+
+    <div style="font-size:13px;font-weight:700;color:#f472b6;margin-bottom:.75rem;">🛍 En la tienda / At the store</div>
+    <div id="phrases-store"></div>
+
+    <div style="font-size:13px;font-weight:700;color:#fbbf24;margin:.75rem 0 .5rem;">🍽 En el restaurante / At the restaurant</div>
+    <div id="phrases-restaurant"></div>
+
+    <div style="font-size:13px;font-weight:700;color:#a78bfa;margin:.75rem 0 .5rem;">💳 Pagando / Paying</div>
+    <div id="phrases-paying"></div>
+  </div>
+</div>
+
+<!-- LISTENING -->
+<div class="sec" id="sec-listening">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#0a1800;">🎧</div>
+      <div><div class="card-ttl">Listening — En el supermercado</div><div class="card-sub">At the supermarket — Una conversación real</div></div>
+    </div>
+    <div class="instr">Primero escuchen el diálogo completo con el botón de audio. Luego léanlo en voz alta: el hijo hace de "Alex" y el papá de "Dad". Activen la traducción cuando quieran.</div>
+    <div class="audio-player">
+      <div class="audio-title">🔊 Audio del diálogo completo</div>
+      <button class="audio-btn" id="btn-full-audio" onclick="playFullDialog()">▶ Reproducir diálogo</button>
+      <button class="audio-btn" style="background:#374151;" onclick="stopAudio()">⏹ Detener</button>
+      <div class="audio-status" id="audio-status">Presiona ▶ para escuchar</div>
+    </div>
+    <div id="dialog-content"></div>
+    <div class="btn-row">
+      <button class="btn" id="btn-tr" onclick="toggleTr()">Mostrar traducción</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#0a1800;">🔍</div>
+      <div><div class="card-ttl">¿Lo notaste?</div><div class="card-sub">Vocabulario del diálogo</div></div>
+    </div>
+    <p style="font-size:14px;color:#666688;line-height:1.9;">Busca estas palabras en el diálogo de arriba: <span style="color:#67e8f9;font-weight:700;">on sale, afford, receipt, aisle, brand, checkout, deal, running low, grab, cart</span>. ¿Cuántas encontraron?</p>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sec" id="sec-quiz">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#0a1800;">🎯</div>
+      <div><div class="card-ttl">Quiz — ¿Sabes la palabra?</div><div class="card-sub">10 preguntas · ¡Compitan!</div></div>
+    </div>
+    <div class="instr">¿Sabes la respuesta? ¡El que responda primero gana el punto! Al elegir una opción, escucharán la pronunciación. Compitan padre e hijo.</div>
+    <div class="progress-wrap"><div class="progress-bar" id="qpbar" style="width:0%;"></div></div>
+    <div id="quiz-area"></div>
+    <div class="score-box" id="quiz-score" style="display:none;">
+      <div class="score-num" id="qsnum">0/10</div>
+      <div class="score-lbl" id="qsmsg"></div>
+    </div>
+    <div class="btn-row"><button class="btn pri" onclick="startQuiz()">Reiniciar</button></div>
+  </div>
+</div>
+
+<!-- WRITING -->
+<div class="sec" id="sec-writing">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1c0808;">✍️</div>
+      <div><div class="card-ttl">Writing — Completa la oración</div><div class="card-sub">Usa el vocabulario de la clase</div></div>
+    </div>
+    <div class="instr">Lee la oración. La pista entre paréntesis te dice qué palabra va. Escribe la palabra en inglés correcta para completar cada frase del mundo real.</div>
+    <div id="fill-area"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="checkFill()">Verificar</button>
+      <button class="btn" onclick="revealFill()">Ver respuestas</button>
+      <button class="btn" onclick="resetFill()">Reiniciar</button>
+    </div>
+    <div class="score-box" id="fill-score" style="display:none;">
+      <div class="score-num" id="fill-snum">0/10</div>
+      <div class="score-lbl">Respuestas correctas</div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div class="sec" id="sec-memory">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#0a1a20;">🃏</div>
+      <div><div class="card-ttl">Memory — Inglés ↔ Español</div><div class="card-sub">Encuentra las parejas</div></div>
+    </div>
+    <div class="instr">Haz clic en dos tarjetas. Si la palabra en inglés y su traducción coinciden, ¡anotaste una pareja! Al acertar, escucharás la pronunciación en inglés.</div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="score-box">
+      <div class="score-num" id="mem-score">0 / 8</div>
+      <div class="score-lbl">Parejas encontradas</div>
+    </div>
+    <div id="mem-win" style="display:none;border-radius:12px;padding:1rem;background:#052e16;border:2px solid #10b981;text-align:center;font-size:16px;font-weight:800;color:#34d399;margin-top:.75rem;">¡¡Excelente!! ¡Encontraron todas las parejas! 🎉</div>
+    <div class="btn-row"><button class="btn pri" onclick="startMemory()">Nuevo juego</button></div>
+  </div>
+</div>
+
+<!-- TAREA -->
+<div class="sec" id="sec-tarea">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#0a2020;">📝</div>
+      <div><div class="card-ttl">Tarea para casa</div><div class="card-sub">15–20 min · Todo incluido aquí</div></div>
+    </div>
+    <div class="instr">Sin buscar nada externo. Todo el material está listo aquí abajo. ¡Practiquen juntos o cada uno por su cuenta!</div>
+
+    <div class="hw-block">
+      <div class="hw-title">1. Flashcards mentales — ¿Cuánto recuerdas?</div>
+      <div class="hw-body">Sin mirar la clase, escribe en un papel todas las palabras en inglés de comida y compras que recuerdes. El objetivo del papá: 10 palabras. El objetivo del hijo: 20 palabras.<br><br>
+      <span style="color:#333360;font-size:12px;">Pista de repaso: grocery store, cart, checkout, receipt, aisle, on sale, afford, brand, shelf, cashier, menu, order, bill, tip, leftovers...</span></div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">2. Completa las oraciones — Tarea</div>
+      <div class="hw-body" id="hw-fill"></div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">3. Relaciona: inglés ↔ español (palabras nuevas)</div>
+      <div class="hw-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.5rem;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#67e8f9;margin-bottom:6px;">Inglés</div>
+            <div style="font-size:13px;line-height:2.4;color:#e0dfff;">1. Frozen food<br>2. Bakery<br>3. Organic<br>4. Refund<br>5. Discount<br>6. Delivery</div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#a78bfa;margin-bottom:6px;">Español (mezcla)</div>
+            <div style="font-size:13px;line-height:2.4;color:#e0dfff;">A. Orgánico<br>B. Descuento<br>C. Panadería<br>D. Domicilio / Entrega<br>E. Comida congelada<br>F. Reembolso / Devolución</div>
+          </div>
+        </div>
+        <div style="margin-top:.75rem;font-size:12px;color:#333360;">Respuestas: 1-E, 2-C, 3-A, 4-F, 5-B, 6-D</div>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">4. Mini diálogo para completar</div>
+      <div class="hw-body">
+        Completa este diálogo con las palabras del recuadro:<br><br>
+        <span style="color:#67e8f9;font-weight:700;">[ menu / bill / order / tip / table ]</span><br><br>
+        <div style="color:#e0dfff;line-height:2.2;">
+          Waiter: "Good evening! Do you have a ______?"<br>
+          Customer: "Yes, we have a reservation."<br>
+          Waiter: "Great! Here is your ______."<br>
+          Customer: "Thank you. I'd like to ______ the steak, please."<br>
+          Customer: "Can I have the ______ please?"<br>
+          Waiter: "Of course. A ______ is not required but appreciated!"
+        </div>
+        <div style="margin-top:.75rem;font-size:12px;color:#333360;">Respuestas: table / menu / order / bill / tip</div>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">5. Mini texto para leer — A trip to the market</div>
+      <div class="hw-body">
+        <span style="color:#e0dfff;font-style:italic;">"Every Saturday, my dad and I go to the <strong style="color:#67e8f9;">grocery store</strong>. We always take a <strong style="color:#67e8f9;">cart</strong> and walk through every <strong style="color:#67e8f9;">aisle</strong>. Last week, chicken was <strong style="color:#67e8f9;">on sale</strong>, so we grabbed two packs. My dad checked the <strong style="color:#67e8f9;">price</strong> and said it was a great <strong style="color:#67e8f9;">deal</strong>. At the <strong style="color:#67e8f9;">checkout</strong>, we paid with a card and kept the <strong style="color:#67e8f9;">receipt</strong>. On the way home, we stopped at a <strong style="color:#67e8f9;">bakery</strong> and bought fresh bread. It was a perfect Saturday!"</span><br><br>
+        <span style="color:#333360;">Tarea: Subrayen todas las palabras en azul. ¿Las recuerdan todas? ¿Cuáles son nuevas para el papá?</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function speak(text){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.rate=0.88;u.pitch=1.05;
+  window.speechSynthesis.speak(u);
+}
+
+const cats=[
+  {id:'comida',label:'🍎 Comida',color:'#10b981',dark:'#052e16',items:[
+    {e:'🍎',en:'Apple',es:'Manzana',p:'/ˈæpəl/',ex:'"Can I have an apple, please?"'},
+    {e:'🥩',en:'Meat',es:'Carne',p:'/miːt/',ex:'"The meat is fresh today."'},
+    {e:'🍞',en:'Bread',es:'Pan',p:'/brɛd/',ex:'"I need a loaf of bread."'},
+    {e:'🥚',en:'Eggs',es:'Huevos',p:'/ɛɡz/',ex:'"A dozen eggs, please."'},
+    {e:'🧀',en:'Cheese',es:'Queso',p:'/tʃiːz/',ex:'"Do you have any cheese?"'},
+    {e:'🥛',en:'Milk',es:'Leche',p:'/mɪlk/',ex:'"We\'re running low on milk."'},
+    {e:'🍗',en:'Chicken',es:'Pollo',p:'/ˈtʃɪkɪn/',ex:'"The chicken is on sale!"'},
+    {e:'🥦',en:'Vegetables',es:'Verduras',p:'/ˈvɛdʒtəbəlz/',ex:'"I always buy fresh vegetables."'},
+  ]},
+  {id:'supermercado',label:'🛒 Supermercado',color:'#06b6d4',dark:'#0a1a20',items:[
+    {e:'🛒',en:'Cart',es:'Carrito',p:'/kɑːrt/',ex:'"Grab a cart at the entrance."'},
+    {e:'🏪',en:'Grocery store',es:'Supermercado',p:'/ˈɡroʊsəri stɔːr/',ex:'"Let\'s go to the grocery store."'},
+    {e:'🏷',en:'Price tag',es:'Etiqueta de precio',p:'/praɪs tæɡ/',ex:'"Check the price tag first."'},
+    {e:'🧾',en:'Receipt',es:'Recibo / Factura',p:'/rɪˈsiːt/',ex:'"Keep your receipt, please."'},
+    {e:'💰',en:'On sale',es:'En oferta / Rebaja',p:'/ɒn seɪl/',ex:'"This is on sale this week!"'},
+    {e:'📦',en:'Aisle',es:'Pasillo',p:'/aɪl/',ex:'"It\'s in aisle 5."'},
+    {e:'💳',en:'Checkout',es:'Caja / Pago',p:'/ˈtʃɛkaʊt/',ex:'"Meet me at the checkout."'},
+    {e:'🤑',en:'Afford',es:'Poder pagar / Costear',p:'/əˈfɔːrd/',ex:'"I can\'t afford that right now."'},
+  ]},
+  {id:'restaurante',label:'🍽 Restaurante',color:'#f472b6',dark:'#1a0812',items:[
+    {e:'📋',en:'Menu',es:'Menú / Carta',p:'/ˈmɛnjuː/',ex:'"Can I see the menu, please?"'},
+    {e:'🍽',en:'Order',es:'Ordenar / Pedir',p:'/ˈɔːrdər/',ex:'"Are you ready to order?"'},
+    {e:'🧾',en:'Bill',es:'Cuenta',p:'/bɪl/',ex:'"Can I have the bill, please?"'},
+    {e:'💵',en:'Tip',es:'Propina',p:'/tɪp/',ex:'"Leave a tip for the waiter."'},
+    {e:'🪑',en:'Table',es:'Mesa',p:'/ˈteɪbəl/',ex:'"I have a table for two."'},
+    {e:'📦',en:'Leftovers',es:'Sobras / Para llevar',p:'/ˈlɛftoʊvərz/',ex:'"Can I take the leftovers home?"'},
+    {e:'⭐',en:'Recommend',es:'Recomendar',p:'/ˌrɛkəˈmɛnd/',ex:'"What do you recommend?"'},
+    {e:'🌶',en:'Spicy',es:'Picante',p:'/ˈspaɪsi/',ex:'"Is this dish spicy?"'},
+  ]},
+  {id:'tienda',label:'🛍 Tienda',color:'#a78bfa',dark:'#13102a',items:[
+    {e:'🏬',en:'Store',es:'Tienda',p:'/stɔːr/',ex:'"The store closes at 9."'},
+    {e:'💸',en:'Deal',es:'Oferta / Trato',p:'/diːl/',ex:'"That\'s a really good deal!"'},
+    {e:'🏷',en:'Brand',es:'Marca',p:'/brænd/',ex:'"Which brand do you prefer?"'},
+    {e:'📦',en:'Shelf',es:'Estante',p:'/ʃɛlf/',ex:'"It\'s on the top shelf."'},
+    {e:'👩‍💼',en:'Cashier',es:'Cajero/a',p:'/kæˈʃɪr/',ex:'"Ask the cashier for help."'},
+    {e:'🎁',en:'Gift card',es:'Tarjeta de regalo',p:'/ɡɪft kɑːrd/',ex:'"I bought a gift card for you."'},
+    {e:'📊',en:'Budget',es:'Presupuesto',p:'/ˈbʌdʒɪt/',ex:'"Stay within the budget."'},
+    {e:'🔄',en:'Exchange',es:'Cambiar / Canjear',p:'/ɪksˈtʃeɪndʒ/',ex:'"I need to exchange this shirt."'},
+  ]},
+];
+
+const allItems=cats.flatMap(c=>c.items.map(i=>({...i,cid:c.id})));
+
+const phrasesStore=[
+  {en:"How much does this cost?",es:"¿Cuánto cuesta esto?",ex:"— How much does this cost? — It's $12.99."},
+  {en:"Where can I find the dairy section?",es:"¿Dónde está la sección de lácteos?",ex:"Excuse me, where can I find the dairy section?"},
+  {en:"Is this on sale?",es:"¿Esto está en oferta?",ex:"Hey, is this cereal on sale this week?"},
+  {en:"Do you have this in a different size?",es:"¿Tiene esto en otra talla?",ex:"Do you have this in a larger size?"},
+  {en:"I'm just looking, thanks.",es:"Solo estoy mirando, gracias.",ex:"Useful when a salesperson approaches you."},
+];
+const phrasesRestaurant=[
+  {en:"Can I see the menu, please?",es:"¿Me puede traer el menú?",ex:"The first thing you say at a restaurant."},
+  {en:"I'd like to order the pasta.",es:"Quisiera pedir la pasta.",ex:"Polite way to order your food."},
+  {en:"What do you recommend?",es:"¿Qué me recomienda?",ex:"Great question when you can't decide!"},
+  {en:"Is this dish spicy?",es:"¿Este plato es picante?",ex:"Important if you don't like spicy food!"},
+  {en:"Can I have the bill, please?",es:"¿Me puede traer la cuenta?",ex:"Always polite to ask this way."},
+];
+const phrasesPaying=[
+  {en:"Can I pay by card?",es:"¿Puedo pagar con tarjeta?",ex:"— Can I pay by card? — Yes, of course!"},
+  {en:"Keep the change.",es:"Quédese con el cambio.",ex:"Said when you don't want the change back."},
+  {en:"Do you accept cash?",es:"¿Aceptan efectivo?",ex:"Useful in smaller stores or markets."},
+  {en:"Can I get a receipt?",es:"¿Me puede dar un recibo?",ex:"Always good to ask for your records."},
+];
+
+function buildPhrases(id,arr,color){
+  const c=document.getElementById(id);
+  arr.forEach(p=>{
+    const d=document.createElement('div');d.className='phrase-card';
+    d.innerHTML=`<div style="display:flex;align-items:flex-start;gap:8px;"><button class="sound-btn" onclick="speak('${p.en.replace(/'/g,"\\'")}')">🔊</button><div><div class="phrase-en" style="color:${color};">${p.en}</div><div class="phrase-es">${p.es}</div><div class="phrase-ex" style="color:${color}88;">${p.ex}</div></div></div>`;
+    c.appendChild(d);
+  });
+}
+buildPhrases('phrases-store',phrasesStore,'#f472b6');
+buildPhrases('phrases-restaurant',phrasesRestaurant,'#fbbf24');
+buildPhrases('phrases-paying',phrasesPaying,'#a78bfa');
+
+let curCat='comida';
+function buildCtabs(){
+  const c=document.getElementById('ctabs');c.innerHTML='';
+  cats.forEach(cat=>{
+    const b=document.createElement('button');
+    b.className='ctab'+(cat.id===curCat?' on':'');
+    b.textContent=cat.label;
+    if(cat.id===curCat){b.style.background=cat.color;b.style.color='#08080f';b.style.borderColor=cat.color;}
+    else{b.style.borderColor=cat.color+'44';b.style.color=cat.color;}
+    b.onclick=()=>{curCat=cat.id;buildCtabs();buildVGrid();};
+    c.appendChild(b);
+  });
+}
+function buildVGrid(){
+  const cat=cats.find(c=>c.id===curCat);
+  const g=document.getElementById('vocab-grid');g.innerHTML='';
+  cat.items.forEach(f=>{
+    const d=document.createElement('div');d.className='vcard';
+    d.style.borderColor='#1a1a2e';
+    d.innerHTML=`<span class="vcard-emoji">${f.e}</span><div class="vcard-en" style="color:${cat.color};">${f.en}</div><div class="vcard-pron">${f.p}</div><div class="vcard-es">${f.es}</div><div class="vcard-ex" style="color:${cat.color}88;">${f.ex}</div><div class="vcard-hint">toca para ver</div><button class="sound-btn" style="margin-top:6px;" onclick="event.stopPropagation();speakBtn(this,'${f.en}')">🔊</button>`;
+    d.onclick=()=>{
+      const open=d.classList.toggle('open');
+      d.style.borderColor=open?cat.color:'#1a1a2e';
+    };
+    g.appendChild(d);
+  });
+}
+function speakBtn(btn,word){speak(word);btn.classList.add('playing');setTimeout(()=>btn.classList.remove('playing'),1200);}
+function revealAll(){document.querySelectorAll('.vcard').forEach(d=>{d.classList.add('open');const cat=cats.find(c=>c.id===curCat);if(cat)d.style.borderColor=cat.color;});}
+function hideAll(){document.querySelectorAll('.vcard').forEach(d=>{d.classList.remove('open');d.style.borderColor='#1a1a2e';});}
+buildCtabs();buildVGrid();
+
+const dialogLines=[
+  {sp:'Alex',color:'#06b6d4',en:"Dad, grab a cart. We need a lot of stuff today.",es:"Papá, agarra un carrito. Necesitamos bastantes cosas hoy."},
+  {sp:'Dad',color:'#a78bfa',en:"Okay. Let's start with the produce aisle. We're running low on vegetables.",es:"Bien. Empecemos por el pasillo de frutas y verduras. Se nos están acabando las verduras."},
+  {sp:'Alex',color:'#06b6d4',en:"Look — chicken is on sale! Two packs for the price of one. That's a great deal.",es:"¡Mira, el pollo está en oferta! Dos paquetes por el precio de uno. Es un trato excelente."},
+  {sp:'Dad',color:'#a78bfa',en:"Nice! Put it in the cart. Do we need milk?",es:"¡Genial! Ponlo en el carrito. ¿Necesitamos leche?"},
+  {sp:'Alex',color:'#06b6d4',en:"Yes, and eggs too. I'll grab them from aisle 4.",es:"Sí, y huevos también. Los busco en el pasillo 4."},
+  {sp:'Dad',color:'#a78bfa',en:"What about bread? I can't afford the fancy brand today.",es:"¿Y pan? Hoy no puedo pagar la marca cara."},
+  {sp:'Alex',color:'#06b6d4',en:"No problem. The store brand is just as good and cheaper.",es:"No hay problema. La marca del supermercado es igual de buena y más barata."},
+  {sp:'Dad',color:'#a78bfa',en:"Good thinking. Let's go to the checkout. I think we have everything.",es:"Buena idea. Vamos a la caja. Creo que ya tenemos todo."},
+  {sp:'Alex',color:'#06b6d4',en:"Wait — keep the receipt. Just in case we need to exchange something.",es:"Espera — guarda el recibo. Por si necesitamos cambiar algo."},
+  {sp:'Dad',color:'#a78bfa',en:"Good idea. This was a productive trip!",es:"Buena idea. ¡Fue una salida muy productiva!"},
+];
+let showTr=false,dialogPlaying=false,dialogIdx=0;
+function buildDialog(){
+  const c=document.getElementById('dialog-content');
+  dialogLines.forEach(l=>{
+    const d=document.createElement('div');d.className='dialog-line';
+    d.innerHTML=`<button class="sound-btn" onclick="speak('${l.en.replace(/'/g,"\\'")}')">🔊</button><div class="dialog-txt"><span class="dialog-sp" style="color:${l.color};">${l.sp}:</span> <span class="dialog-speech">${l.en}</span> <span class="dialog-tr"> — ${l.es}</span></div>`;
+    c.appendChild(d);
+  });
+}
+function toggleTr(){
+  showTr=!showTr;
+  document.querySelectorAll('.dialog-tr').forEach(t=>t.style.display=showTr?'inline':'none');
+  document.getElementById('btn-tr').textContent=showTr?'Ocultar traducción':'Mostrar traducción';
+}
+function playFullDialog(){
+  stopAudio();dialogIdx=0;dialogPlaying=true;
+  document.getElementById('btn-full-audio').classList.add('playing');
+  document.getElementById('audio-status').textContent='Reproduciendo...';
+  playNextLine();
+}
+function playNextLine(){
+  if(dialogIdx>=dialogLines.length||!dialogPlaying){
+    document.getElementById('btn-full-audio').classList.remove('playing');
+    document.getElementById('audio-status').textContent='Audio terminado ✓';
+    dialogPlaying=false;return;
+  }
+  const l=dialogLines[dialogIdx];
+  document.getElementById('audio-status').textContent=l.sp+': '+l.en;
+  const u=new SpeechSynthesisUtterance(l.en);
+  u.lang='en-US';u.rate=0.88;u.pitch=1.05;
+  u.onend=()=>{dialogIdx++;setTimeout(playNextLine,700);};
+  window.speechSynthesis.speak(u);
+}
+function stopAudio(){
+  dialogPlaying=false;window.speechSynthesis.cancel();
+  document.getElementById('btn-full-audio').classList.remove('playing');
+  document.getElementById('audio-status').textContent='Audio detenido';
+}
+buildDialog();
+
+const quizData=[
+  {q:'¿Cómo se dice "recibo" en inglés?',opts:['Invoice','Receipt','Bill','Ticket'],ans:'Receipt',audio:'receipt'},
+  {q:'¿Qué significa "on sale"?',opts:['Agotado','En oferta','Caro','Cerrado'],ans:'En oferta',audio:'on sale'},
+  {q:'¿Cómo se dice "propina" en inglés?',opts:['Tax','Fee','Tip','Bill'],ans:'Tip',audio:'tip'},
+  {q:'¿Qué significa "afford"?',opts:['Encontrar','Pagar / Costear','Comprar','Ahorrar'],ans:'Pagar / Costear',audio:'afford'},
+  {q:'¿Cómo se dice "cuenta del restaurante"?',opts:['Receipt','Menu','Bill','Order'],ans:'Bill',audio:'bill'},
+  {q:'¿Qué significa "aisle"?',opts:['Caja','Estante','Pasillo','Entrada'],ans:'Pasillo',audio:'aisle'},
+  {q:'¿Cómo se dice "carrito" del supermercado?',opts:['Basket','Cart','Bag','Tray'],ans:'Cart',audio:'cart'},
+  {q:'¿Qué significa "checkout"?',opts:['Salida','Caja / Pago','Descuento','Horario'],ans:'Caja / Pago',audio:'checkout'},
+  {q:'¿Cómo se dice "sobras / para llevar" en inglés?',opts:['Leftovers','Extras','Remains','Takeout'],ans:'Leftovers',audio:'leftovers'},
+  {q:'¿Qué significa "brand"?',opts:['Precio','Marca','Tamaño','Tipo'],ans:'Marca',audio:'brand'},
+];
+let qIdx=0,qSc=0,qAns=false;
+function startQuiz(){qIdx=0;qSc=0;qAns=false;document.getElementById('quiz-score').style.display='none';document.getElementById('qpbar').style.width='0%';showQ();}
+function showQ(){
+  const qa=document.getElementById('quiz-area');
+  if(qIdx>=quizData.length){
+    qa.innerHTML='';
+    document.getElementById('quiz-score').style.display='block';
+    document.getElementById('qsnum').textContent=qSc+'/10';
+    document.getElementById('qsmsg').textContent=qSc<5?'¡Sigan practicando! Ya casi.':qSc<8?'¡Muy bien! Casi expertos.':'¡Perfectos! Ya hablan como locales.';
+    return;
+  }
+  qAns=false;
+  document.getElementById('qpbar').style.width=((qIdx/10)*100)+'%';
+  const q=quizData[qIdx];
+  const sh=[...q.opts].sort(()=>Math.random()-.5);
+  qa.innerHTML=`<div class="q-box"><div class="q-txt">${q.q}</div><div class="opts" id="opts"></div></div>`;
+  sh.forEach(o=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>{
+      if(qAns)return;qAns=true;
+      speak(q.audio);
+      document.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','err'));
+      if(o===q.ans){b.classList.add('ok');qSc++;}
+      else{b.classList.add('err');document.querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.ans)x.classList.add('ok');});}
+      setTimeout(()=>{qIdx++;showQ();},1000);
+    };
+    document.getElementById('opts').appendChild(b);
+  });
+}
+startQuiz();
+
+const fillExs=[
+  {parts:['Can I have the','','please? We want to pay.'],blank:1,ans:'bill',hint:'(cuenta)'},
+  {parts:['The chicken is','','— buy two, get one free!'],blank:1,ans:'on sale',hint:'(en oferta)'},
+  {parts:['Excuse me, where is the bread','','?'],blank:1,ans:'aisle',hint:'(pasillo)'},
+  {parts:['I can\'t','','that. It\'s too expensive.'],blank:1,ans:'afford',hint:'(pagar / costear)'},
+  {parts:['Don\'t forget to keep your','','just in case.'],blank:1,ans:'receipt',hint:'(recibo)'},
+  {parts:['We need a','','— there\'s a lot to buy today.'],blank:1,ans:'cart',hint:'(carrito)'},
+  {parts:['What do you','','? I can\'t decide.'],blank:1,ans:'recommend',hint:'(recomendar)'},
+  {parts:['I always leave a','','for good service.'],blank:1,ans:'tip',hint:'(propina)'},
+  {parts:['This is a great','','— only $5 for two items!'],blank:1,ans:'deal',hint:'(oferta / trato)'},
+  {parts:['Which','','do you prefer, the store brand or the famous one?'],blank:1,ans:'brand',hint:'(marca)'},
+];
+function buildFill(){
+  const c=document.getElementById('fill-area');c.innerHTML='';
+  fillExs.forEach((ex,i)=>{
+    const row=document.createElement('div');row.className='fill-row';
+    let html='<div class="fill-sent">';
+    ex.parts.forEach((part,pi)=>{
+      if(pi===ex.blank)html+=`<input class="fill-inp" id="fi-${i}" type="text" placeholder="..." autocomplete="off"/><span class="fill-hint">${ex.hint}</span>`;
+      else if(part)html+=`<span>${part}</span>`;
+    });
+    html+='</div>';
+    row.innerHTML=html;
+    row.querySelector('input').dataset.ans=ex.ans.toLowerCase();
+    c.appendChild(row);
+  });
+}
+function checkFill(){
+  let sc=0;
+  fillExs.forEach((_,i)=>{
+    const inp=document.getElementById('fi-'+i);
+    if(inp.value.trim().toLowerCase()===inp.dataset.ans){inp.className='fill-inp ok';sc++;}
+    else inp.className='fill-inp err';
+  });
+  document.getElementById('fill-score').style.display='block';
+  document.getElementById('fill-snum').textContent=sc+'/'+fillExs.length;
+}
+function revealFill(){fillExs.forEach((_,i)=>{const inp=document.getElementById('fi-'+i);inp.value=inp.dataset.ans;inp.className='fill-inp ok';});}
+function resetFill(){buildFill();document.getElementById('fill-score').style.display='none';}
+buildFill();
+
+const memPairs=[
+  {en:'Receipt',es:'Recibo'},{en:'Cart',es:'Carrito'},{en:'Checkout',es:'Caja'},
+  {en:'Tip',es:'Propina'},{en:'Aisle',es:'Pasillo'},{en:'Bill',es:'Cuenta'},
+  {en:'Deal',es:'Oferta'},{en:'Brand',es:'Marca'},
+];
+let memFlipped=[],memMatched=0;
+function startMemory(){
+  memFlipped=[];memMatched=0;
+  document.getElementById('mem-score').textContent='0 / 8';
+  document.getElementById('mem-win').style.display='none';
+  const pairs=[];
+  memPairs.forEach(p=>{pairs.push({val:p.en,match:p.en,type:'en'});pairs.push({val:p.es,match:p.en,type:'es'});});
+  const sh=pairs.sort(()=>Math.random()-.5);
+  const g=document.getElementById('memory-grid');g.innerHTML='';
+  sh.forEach(c=>{
+    const d=document.createElement('div');d.className='mem-card';
+    d.dataset.match=c.match;d.dataset.face=c.val;d.dataset.type=c.type;
+    d.innerHTML='<span style="font-size:20px;">?</span>';
+    d.onclick=()=>flipMem(d);
+    g.appendChild(d);
+  });
+}
+function flipMem(el){
+  if(el.classList.contains('matched')||el.classList.contains('face')||memFlipped.length>=2)return;
+  el.classList.add('face');
+  const color=el.dataset.type==='en'?'#67e8f9':'#c4b5fd';
+  el.innerHTML=`<span style="font-size:10px;color:#555;font-weight:700;">${el.dataset.type==='en'?'EN':'ES'}</span><span style="font-size:13px;font-weight:800;color:${color};">${el.dataset.face}</span>`;
+  memFlipped.push(el);
+  if(memFlipped.length===2){
+    const [a,b]=memFlipped;
+    if(a.dataset.match===b.dataset.match&&a!==b){
+      speak(a.dataset.match);
+      a.classList.add('matched');b.classList.add('matched');memMatched++;
+      document.getElementById('mem-score').textContent=memMatched+' / 8';
+      if(memMatched===8){document.getElementById('mem-win').style.display='block';speak('Excellent! All pairs found!');}
+      memFlipped=[];
+    } else {
+      setTimeout(()=>{
+        a.classList.add('wf');b.classList.add('wf');
+        setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove('face','wf');x.innerHTML='<span style="font-size:20px;">?</span>';});memFlipped=[];},650);
+      },500);
+    }
+  }
+}
+startMemory();
+
+const hwFillData=[
+  {s:['Waiter, can I have the','','please?'],b:1,a:'menu',h:'(menú)'},
+  {s:['The jacket is','','— 50% off!'],b:1,a:'on sale',h:'(en oferta)'},
+  {s:['Always ask for a','','when you buy something.'],b:1,a:'receipt',h:'(recibo)'},
+  {s:['I left a $5','','for the great service.'],b:1,a:'tip',h:'(propina)'},
+  {s:['Which','','do you like for coffee?'],b:1,a:'brand',h:'(marca)'},
+];
+const hwEl=document.getElementById('hw-fill');
+hwFillData.forEach((ex,i)=>{
+  const sent=ex.s.slice();sent[ex.b]='______';
+  hwEl.innerHTML+=`<div style="margin-bottom:.6rem;font-size:13px;color:#e0dfff;">${i+1}. "${sent.join(' ')}" <span style="color:#333360;">${ex.h}</span></div>`;
+});
+hwEl.innerHTML+=`<div style="margin-top:.75rem;font-size:12px;color:#333360;">Respuestas: 1. menu &nbsp;|&nbsp; 2. on sale &nbsp;|&nbsp; 3. receipt &nbsp;|&nbsp; 4. tip &nbsp;|&nbsp; 5. brand</div>`;
+
+const sections=[
+  {id:'agenda',label:'Plan',color:'#06b6d4'},
+  {id:'leccion',label:'Vocabulario',color:'#a78bfa'},
+  {id:'frases',label:'Frases',color:'#f472b6'},
+  {id:'listening',label:'Listening',color:'#fbbf24'},
+  {id:'quiz',label:'Quiz',color:'#10b981'},
+  {id:'writing',label:'Writing',color:'#ef4444'},
+  {id:'memory',label:'Memory',color:'#06b6d4'},
+  {id:'tarea',label:'Tarea',color:'#10b981'},
+];
+const navEl=document.getElementById('nav');
+sections.forEach(s=>{
+  const b=document.createElement('button');
+  b.className='ntab'+(s.id==='agenda'?' on':'');
+  b.textContent=s.label;
+  if(s.id==='agenda'){b.style.background=s.color;b.style.color='#08080f';}
+  b.dataset.color=s.color;
+  b.onclick=()=>{
+    document.querySelectorAll('.ntab').forEach(x=>{x.classList.remove('on');x.style.background='';x.style.color='';});
+    b.classList.add('on');b.style.background=s.color;b.style.color='#08080f';
+    document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+    document.getElementById('sec-'+s.id).classList.add('on');
+  };
+  navEl.appendChild(b);
+});
+</script>
+</body>
+</html>
